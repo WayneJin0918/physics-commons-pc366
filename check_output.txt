@@ -1,0 +1,1 @@
+{"valid": true, "level": "A", "milestone": "L3", "score": 0.0004075428091608013, "objective": 0.0004075428091608013, "improves_record": true, "message": "Certified the lowest quadrupole frequency and the emission threshold."}
