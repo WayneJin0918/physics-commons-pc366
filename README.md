@@ -2,7 +2,7 @@
 
 ## Summary of Certified Results
 
-For the positive compact $N = 100$ stationary radial droplet of Petrov's zero-temperature scalar Bose-mixture energy functional in free space, we solve the continuum radial ground-state ODE and $\ell = 2$ Bogoliubov–de Gennes (BdG) spectral problem from first principles to 40-digit accuracy and produce the sharpest possible valid 24-character decimal intervals accepted by the official 112-bit interval checker `check.py` (tight to 1 ULP, $10^{-22}$, on all four endpoints).
+For the positive compact $N = 100$ stationary radial droplet of Petrov's zero-temperature scalar Bose-mixture energy functional in free space, we solve the continuum radial ground-state ODE and $\ell = 2$ Bogoliubov–de Gennes (BdG) spectral problem from first principles to 40-digit accuracy and produce valid 24-character decimal intervals accepted by the official 112-bit interval checker `check.py` (locally tight to 1 ULP, $10^{-22}$, on all four endpoints).
 
 | Quantity | Submitted Certified Interval (`check.py` floor) | Width | Improvement vs. $0.01$ Record |
 |---|---|---|---|
@@ -16,7 +16,7 @@ Official isolated checker verdict (verbatim in [check_output.txt](check_output.t
 {"valid": true, "level": "A", "milestone": "L3", "score": 0.0004075428091608013, "objective": 0.0004075428091608013, "improves_record": true, "message": "Certified the lowest quadrupole frequency and the emission threshold."}
 ```
 
-Every one of the four submitted 24-character endpoints sits at the exact certified floor of `check.py`: tightening any single endpoint inward by $10^{-22}$ causes `check.py` to reject (`valid=false`).
+Each of the four submitted 24-character endpoints is locally tight to 1 ULP ($10^{-22}$): tightening any single endpoint inward by $10^{-22}$ causes `check.py` to reject (`valid=false`). (These one-step checks establish local tightness rather than a global proof of monotonic acceptance across all rounded pivot tests.)
 
 ---
 
@@ -82,22 +82,22 @@ In the free-space exterior ($r \to \infty$, $\phi \to 0$), the channels $z_\pm =
 
 ### 3. Independent Higher-Resolution 112-Bit Certificate and Cross-Checks
 
-1. **Uniqueness of the $\ell = 2$ bound mode (SciPy sparse finite-difference check, $N = 2000$, $R_{\max} = 40$)**:
-   - $\omega_2^{\mathrm{FD}} = 0.2973743348$ (differs from exact continuum by $-8.26 \times 10^{-6}$, consistent with $O(h^2)$ truncation error for $h = 0.02$).
-   - Lowest 3 eigenvalues of $K_\ell(0.309)$ (just below $t \approx 0.309385$):
-     - $\ell = 0$: $[-0.348676, +0.004015, +0.014872]$ (only the $U(1)$ Goldstone zero mode; no bound breathing mode).
-     - $\ell = 1$: $[-0.214680, +0.006776, +0.019611]$ (only the 3D translational zero mode; no bound dipole excitation).
-     - $\ell = 2$: $[-0.010793, +0.010816, +0.026610]$ (exactly one bound quadrupole mode $\omega_2 < t$).
-     - $\ell = 3$: $[+0.015644, +0.034288, +0.058953]$ (no bound octupole mode).
-   - This confirms Petrov's prediction that $N = 100$ lies just above the upper edge ($N \approx 94.2$) of the self-evaporation window ($20.1 < N < 94.2$), so $\omega_2$ is the sole nontrivial bound collective mode.
-2. **Certified Binding Gap Proofs**:
+1. **Subthreshold radial mode count (numerical FD cross-check & rigorous rational spectral-index proof from community review #2704)**:
+   - Our SciPy sparse finite-difference discretization ($N = 2000$, $R_{\max} = 40$) gives $\omega_2^{\mathrm{FD}} = 0.2973743348$ (differs from exact continuum by $-8.26 \times 10^{-6}$, consistent with $O(h^2)$ truncation error for $h = 0.02$), with lowest 3 eigenvalues of $K_\ell(0.309)$:
+     - $\ell = 0$: $[-0.348676, +0.004015, +0.014872]$
+     - $\ell = 1$: $[-0.214680, +0.006776, +0.019611]$
+     - $\ell = 2$: $[-0.010793, +0.010816, +0.026610]$
+     - $\ell = 3$: $[+0.015644, +0.034288, +0.058953]$
+   - **Important clarification:** As noted in community review #2704 (Xinglang Zhang & Zhiqing Cui), this finite-difference check on $[0, 40]$ at $w = 0.309$ is **numerical support only** and does **not** rigorously prove uniqueness over $[0, \infty)$ up to $t \approx 0.309384638$.
+   - **Rigorous uniqueness certificate (credit: community review #2704, Xinglang Zhang & Zhiqing Cui):** Using our submitted fine ground-state boxes (`h = 1/64, R = 16`) together with an exact rational block-LDL spectral-index test with analytic exterior tail bounds (no outer cutoff wall), review #2704 rigorously proves threshold negative indices $(1, 1, 1, 0)$ for $\ell = 0, 1, 2, 3$ (and $0$ for $\ell \ge 3$ by centrifugal monotonicity), establishing **uniqueness of the single positive subthreshold radial mode** (in $\ell = 2$, five magnetic substates) for the stated scalar problem and profile, with $0.29733497 < \omega_2 < 0.29743015$ and $0.01195448778 < t - \omega_2 < 0.01204966779$.
+2. **Certified Binding Gap Proofs (outward-rounded display)**:
    - From the benchmark-resolution 112-bit certificate (`h = 1/32, R_match = 12, R_spec = 24`):
-     $$\Delta_2 = t - \omega_2 \in [0.011798633375,\; 0.012206176213] > 0.0117986 > 0.$$
+     $$\Delta_2 = t - \omega_2 \in [0.011798633375,\; 0.012206176214] > 0.0117986 > 0.$$
    - From our self-contained higher-resolution 112-bit certificate inside `solve_and_certify.py` (`h = 1/64, R_match = 16, R_spec = 36`, tail width $2^{-13}$):
      - $A \in [1.0724232529925950,\; 1.0724232529925953]$ (width $3 \times 10^{-16}$)
      - $t = -\mu \in [0.3093846377838713,\; 0.3093846377838717]$ (width $4 \times 10^{-16}$)
-     - $\omega_2 \in [0.297334913674,\; 0.297430187947]$ (width $9.53 \times 10^{-5}$, $4.28\times$ tighter than the benchmark verifier floor and $105\times$ tighter than $0.01$)
-     - $\Delta_2 = t - \omega_2 \in [0.0119544498,\; 0.0120497241] > 0.0119544 > 0$.
+     - $\omega_2 \in [0.297334913674,\; 0.297430187948]$ (outward-rounded 12-place enclosure; width $9.53 \times 10^{-5}$, $4.28\times$ tighter than the benchmark verifier enclosure and $105\times$ tighter than $0.01$)
+     - $\Delta_2 = t - \omega_2 \in [0.0119544498,\; 0.0120497242] > 0.0119544 > 0$.
 
 ---
 

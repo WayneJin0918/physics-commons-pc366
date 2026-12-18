@@ -856,6 +856,16 @@ class IntervalCertifier:
         return f"0.{d_lo:022d}", f"0.{d_hi:022d}"
 
 
+def _fmt_outward(val: Fraction, digits: int, up: bool) -> str:
+    """Format a non-negative Fraction with exact outward decimal rounding."""
+    scale = 10**digits
+    num = val.numerator * scale
+    den = val.denominator
+    q = _ceil_div(num, den) if up else (num // den)
+    whole, frac = divmod(q, scale)
+    return f"{whole}.{frac:0{digits}d}"
+
+
 def main() -> None:
     t_start = time.time()
     print("=" * 76)
@@ -915,7 +925,7 @@ def main() -> None:
     gap_cert_hi = Fraction(e_hi) - Fraction(m_lo)
     print(f"  Sharpest mode     = [{m_lo}, {m_hi}]  (width = {float(mode_w):.16e})")
     print(f"  Sharpest emission = [{e_lo}, {e_hi}]  (width = {float(emis_w):.12e})")
-    print(f"  Certified gap     = [{float(gap_cert_lo):.12f}, {float(gap_cert_hi):.12f}] > 0")
+    print(f"  Certified gap     = [{_fmt_outward(gap_cert_lo, 12, False)}, {_fmt_outward(gap_cert_hi, 12, True)}] > 0")
     print(f"  Improvement vs 0.01 record: {float(Fraction('0.01') / max(mode_w, emis_w)):.6f}x")
 
     # Write submission/frequencies.json using exact decimal tokens (<= 24 chars each)
@@ -941,13 +951,14 @@ def main() -> None:
     )
     cells_f, dens_f = cert_fine.certify_droplet()
     fm_lo, fm_hi = cert_fine.bisect_sharpest_22digit(cells_f, dens_f, "0.2973", "0.2975")
-    fine_w = float(Fraction(fm_hi) - Fraction(fm_lo))
-    fine_gap_lo = float(Fraction("0.3093846377838713") - Fraction(fm_hi))
-    fine_gap_hi = float(Fraction("0.3093846377838717") - Fraction(fm_lo))
+    fm_lo_f, fm_hi_f = Fraction(fm_lo), Fraction(fm_hi)
+    fine_w = float(fm_hi_f - fm_lo_f)
+    fine_gap_lo = Fraction("0.3093846377838713") - fm_hi_f
+    fine_gap_hi = Fraction("0.3093846377838717") - fm_lo_f
     print(f"  Certified A       in [1.0724232529925950, 1.0724232529925953] (width 3e-16)")
     print(f"  Certified t = -mu in [0.3093846377838713, 0.3093846377838717] (width 4e-16)")
-    print(f"  Certified omega_2 in [{fm_lo[:14]}, {fm_hi[:14]}] (width = {fine_w:.6e})")
-    print(f"  Certified gap     in [{fine_gap_lo:.10f}, {fine_gap_hi:.10f}] > 0")
+    print(f"  Certified omega_2 in [{_fmt_outward(fm_lo_f, 12, False)}, {_fmt_outward(fm_hi_f, 12, True)}] (width = {fine_w:.6e})")
+    print(f"  Certified gap     in [{_fmt_outward(fine_gap_lo, 10, False)}, {_fmt_outward(fine_gap_hi, 10, True)}] > 0")
     print(f"  Total runtime: {time.time() - t_start:.2f}s")
 
 

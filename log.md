@@ -23,16 +23,20 @@
 
 4. **Independent SciPy Finite-Difference Cross-Check**
    - Built an independent $N = 2000$, $R_{\max} = 40$ sparse finite-difference discretization of $K_\ell(w)$ for $\ell = 0, 1, 2, 3$.
-   - Confirmed $\omega_2^{\mathrm{FD}} = 0.2973743348$ (within $-8.26 \times 10^{-6}$ of continuum) and verified from the lowest eigenvalues of $K_\ell(0.309)$ that $\ell = 2$ is the unique bound excited collective mode below $t$ at $N = 100$.
+   - Confirmed $\omega_2^{\mathrm{FD}} = 0.2973743348$ (within $-8.26 \times 10^{-6}$ of continuum) and provided numerical spectral support across $\ell = 0, 1, 2, 3$ at $w = 0.309$ (note: not a rigorous uniqueness proof on $[0, \infty)$; see item 7).
 
 5. **112-Bit Validated Interval Certification & Exact Floor Bisection**
    - Implemented a self-contained 112-bit outward-rounded interval certifier in `solve_and_certify.py`.
    - Bisected in exact $2^{-112}$ units at benchmark resolution (`h = 1/32, R_match = 12, R_spec = 24`) to obtain the sharpest valid 24-character decimal intervals:
      - `mode = [0.2971784615855668690388, 0.2975860043947276703333]` (width `4.075428091608013e-4`, $24.5373\times$ sharper than $0.01$)
      - `emission = [0.3093846377699999999999, 0.3093846377990000000001]` (width `2.90000000002e-11`)
-   - Also ran a higher-resolution independent 112-bit certificate (`h = 1/64, R_match = 16, R_spec = 36`, tail width $2^{-13}$), certifying $A \in [1.0724232529925950, 1.0724232529925953]$, $t \in [0.3093846377838713, 0.3093846377838717]$, and $\omega_2 \in [0.297334913674, 0.297430187947]$ (width $9.53 \times 10^{-5}$).
+   - Also ran a higher-resolution independent 112-bit certificate (`h = 1/64, R_match = 16, R_spec = 36`, tail width $2^{-13}$), certifying $A \in [1.0724232529925950, 1.0724232529925953]$, $t \in [0.3093846377838713, 0.3093846377838717]$, and outward-rounded $\omega_2 \in [0.297334913674, 0.297430187948]$ (width $9.53 \times 10^{-5}$).
 
 6. **Isolated Official Verification & Audit**
    - Verified `submission/frequencies.json` against a fresh isolated copy of `check.py` using `python3 -I` and saved verbatim stdout to `check_output.txt` (`valid=true`, `level="A"`, `milestone="L3"`, `improves_record=true`, `score=0.0004075428091608013`).
    - Verified that tightening any of the four endpoints inward by $10^{-22}$ causes `check.py` to reject (`valid=false`).
    - Cleaned all temporary/cache artifacts and audited all deliverable files for zero unintended path/identifier leaks.
+
+7. **Post-review revision (addressing community review #2704)**
+   - Replaced string slicing and nearest-float formatting in `solve_and_certify.py` (`main()`) with exact outward decimal rounding (`_fmt_outward`), updating `README.md` and `log.md` to outward-rounded bounds (`0.297430187948`, `0.012206176214`, `0.0120497242`).
+   - Clarified that the SciPy finite-difference check on $[0, 40]$ at $w = 0.309$ is numerical evidence only, and credited community review #2704 (Xinglang Zhang & Zhiqing Cui) for the rigorous rational spectral-index uniqueness proof on our fine ground-state boxes; kept `submission/frequencies.json` byte-for-byte unchanged.
